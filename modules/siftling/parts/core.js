@@ -19,7 +19,9 @@ function parseValue(text, type) {
     // 1 only for "a"/"an"; a written number counts as itself, so 0 stays 0.
     return Date.now() - (/^\d/.test(ago[1]) ? +ago[1] : 1) * secs[ago[2].toLowerCase()] * 1000;
   }
-  const dmy = type === "dmy" && t.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+  // (?<!\d) stops an ISO date like 2026-03-12 matching as 26-03-12 (26 Mar 2012);
+  // it then falls through to Date.parse below, which reads it correctly.
+  const dmy = type === "dmy" && t.match(/(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
   if (dmy) return Date.UTC(dmy[3].length < 3 ? 2000 + +dmy[3] : +dmy[3], dmy[2] - 1, +dmy[1]);
   t = t.replace(/(\d)(st|nd|rd|th)\b/i, "$1");
   t = t.slice(Math.max(0, t.search(/\d|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i)));
